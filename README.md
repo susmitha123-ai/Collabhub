@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # CollabHub — Integrated Phases 1–4
 
 CollabHub is a MERN collaboration app for finding teammates, managing projects, and working together. This integrated build includes authentication and profiles, project discovery and recommendations, join requests, team tasks and notifications, secure file sharing and OCR, email reminders, Crossref research references, private real-time chat, admin management, database-backed analytics.
@@ -100,3 +101,7 @@ All routes except `/health` and `/auth/*` require an authenticated, verified, un
 
 Phase 4 is the final specified phase. The application remains dependent on your MongoDB, SMTP provider, network access to Crossref, and Tesseract language data at runtime. Video meetings are intentionally not included in this build because the existing Jitsi integration did not connect reliably. The included automated suite does not replace a manual live-service check against your own Atlas/SMTP accounts and target browsers. See CollabHub_Test_Report.md for actual results and untested external services. Email changes require OTP delivery to the proposed address.
 
+=======
+# Collabhub
+CollabHub is a MERN-stack collaboration platform that connects students and researchers to find project partners, share ideas, form teams, and work together. It features secure authentication with email OTP, skill-based matching, project management, join requests, real-time chat, task tracking, and mentor feedback.
+>>>>>>> 7bfff98d96411c5284ef1e1b4360bcd10209e237

@@ -1,0 +1,12 @@
+import { Router } from 'express';
+import { rateLimit } from 'express-rate-limit';
+import { forgotPassword, login, logout, register, resendOtp, resendPasswordResetOtp, resetPassword, verifyOtp, verifyPasswordResetOtp } from '../controllers/authController.js';
+const router=Router();
+const testLimit=process.env.NODE_ENV==='test'?100:undefined;
+const loginLimit=rateLimit({windowMs:15*60*1000,limit:testLimit||Number(process.env.AUTH_LOGIN_LIMIT||30),skipSuccessfulRequests:true,standardHeaders:'draft-7',legacyHeaders:false,message:{message:'Too many failed login attempts. Wait a few minutes and try again.'}});
+const registrationLimit=rateLimit({windowMs:60*60*1000,limit:testLimit||10,standardHeaders:'draft-7',legacyHeaders:false,message:{message:'Too many registration attempts. Please try again later.'}});
+const otpLimit=rateLimit({windowMs:15*60*1000,limit:testLimit||10,skipSuccessfulRequests:true,standardHeaders:'draft-7',legacyHeaders:false,message:{message:'Too many verification attempts. Please try again later.'}});
+const resetRequestLimit=rateLimit({windowMs:15*60*1000,limit:testLimit||5,standardHeaders:'draft-7',legacyHeaders:false,message:{message:'Too many password reset requests. Please try again later.'}});
+const resetLimit=rateLimit({windowMs:15*60*1000,limit:testLimit||10,skipSuccessfulRequests:true,standardHeaders:'draft-7',legacyHeaders:false,message:{message:'Too many password reset attempts. Please try again later.'}});
+router.post('/register',registrationLimit,register); router.post('/login',loginLimit,login); router.post('/verify-otp',otpLimit,verifyOtp); router.post('/resend-otp',otpLimit,resendOtp); router.post('/forgot-password',resetRequestLimit,forgotPassword); router.post('/forgot-password/verify',otpLimit,verifyPasswordResetOtp); router.post('/forgot-password/resend',resetRequestLimit,resendPasswordResetOtp); router.post('/reset-password',resetLimit,resetPassword); router.post('/logout',logout);
+export default router;

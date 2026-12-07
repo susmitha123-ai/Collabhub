@@ -1,0 +1,26 @@
+import express from 'express';
+import cors from 'cors';
+import helmet from 'helmet';
+import cookieParser from 'cookie-parser';
+import authRoutes from './routes/authRoutes.js';
+import userRoutes from './routes/userRoutes.js';
+import projectRoutes from './routes/projectRoutes.js';
+import requestRoutes from './routes/requestRoutes.js';
+import notificationRoutes from './routes/notificationRoutes.js';
+import { authenticate } from './middleware/auth.js';
+import { csrfProtection } from './middleware/csrf.js';
+import { errorHandler, notFound } from './middleware/errors.js';
+import mongoose from 'mongoose';
+import adminRoutes from './routes/adminRoutes.js';
+
+const app=express();
+app.disable('x-powered-by'); app.use(helmet());
+app.use(cors({origin:process.env.CLIENT_ORIGIN||'http://localhost:5173',credentials:true}));
+app.use(express.json({limit:'32kb'})); app.use(cookieParser());
+app.get('/health',(req,res)=>{const connected=mongoose.connection.readyState===1;res.status(connected?200:503).json({status:connected?'ok':'degraded',database:connected?'connected':'unavailable'});});
+app.use('/auth',authRoutes);
+app.use(authenticate);
+app.use(csrfProtection);
+app.use('/users',userRoutes); app.use('/projects',projectRoutes); app.use('/requests',requestRoutes); app.use('/notifications',notificationRoutes); app.use('/admin',adminRoutes);
+app.use(notFound); app.use(errorHandler);
+export default app;

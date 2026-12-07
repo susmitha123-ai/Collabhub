@@ -1,0 +1,26 @@
+import { Router } from 'express';
+import { createProject, deleteOwnedProject, getProject, listProjects, myProjects, recommended, updateProject, closeProject } from '../controllers/projectController.js';
+import { requireProjectOwner } from '../middleware/auth.js';
+import { loadProject, requireProjectMember, requireProjectOwnerAccess, requireProjectOwnerOrAdmin } from '../middleware/projectAccess.js';
+import { createRequest, listProjectRequests } from '../controllers/requestController.js';
+import { createTask, listTasks, updateTask } from '../controllers/taskController.js';
+import { deleteFile, downloadFile, listFiles, runOcr, searchOcrText, uploadFile } from '../controllers/fileController.js';
+import { projectFileUpload } from '../middleware/projectUpload.js';
+import { createReference, deleteReference, exportReferences, listReferences, lookupDoi, updateReference } from '../controllers/researchController.js';
+import { listMessages } from '../controllers/chatController.js';
+import { projectAnalytics } from '../controllers/adminController.js';
+import { removeProjectMember } from '../controllers/memberController.js';
+const router=Router(); router.get('/recommended',recommended); router.get('/mine',myProjects); router.get('/',listProjects); router.post('/',createProject);
+router.delete('/:id/members/:memberId',loadProject,requireProjectOwnerAccess,removeProjectMember);
+router.delete('/:id',loadProject,requireProjectOwnerOrAdmin,deleteOwnedProject);
+router.get('/:id/messages',loadProject,requireProjectMember,listMessages); router.get('/:id/analytics',loadProject,requireProjectMember,projectAnalytics);
+router.get('/:id/files/search',loadProject,requireProjectMember,searchOcrText);
+router.get('/:id/files',loadProject,requireProjectMember,listFiles); router.post('/:id/files',loadProject,requireProjectMember,projectFileUpload,uploadFile);
+router.get('/:id/files/:fileId/download',loadProject,requireProjectMember,downloadFile); router.delete('/:id/files/:fileId',loadProject,requireProjectMember,deleteFile); router.post('/:id/files/:fileId/ocr',loadProject,requireProjectMember,runOcr);
+router.get('/:id/references/export',loadProject,requireProjectMember,exportReferences); router.get('/:id/references',loadProject,requireProjectMember,listReferences);
+router.post('/:id/references/lookup',loadProject,requireProjectMember,lookupDoi); router.post('/:id/references',loadProject,requireProjectMember,createReference);
+router.put('/:id/references/:referenceId',loadProject,requireProjectMember,updateReference); router.delete('/:id/references/:referenceId',loadProject,requireProjectMember,deleteReference);
+router.get('/:id/requests',loadProject,requireProjectOwnerAccess,listProjectRequests); router.post('/:id/requests',createRequest);
+router.get('/:id/tasks',loadProject,requireProjectMember,listTasks); router.post('/:id/tasks',loadProject,requireProjectMember,requireProjectOwnerAccess,createTask); router.put('/:id/tasks/:taskId',loadProject,requireProjectMember,updateTask);
+router.get('/:id',getProject); router.put('/:id',requireProjectOwner,updateProject); router.post('/:id/close',requireProjectOwner,closeProject); export default router;
+
